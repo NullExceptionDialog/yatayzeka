@@ -2,40 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Arduino AI Relay</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arduino AI Interface</title>
 </head>
 <body>
-<h3>Arduino AI Relay</h3>
-<div id="status"></div>
+<h2>Arduino AI Interface</h2>
+<p>AI response:</p>
+<pre id="status">Waiting...</pre>
 
 <script>
-// Simple function to accept query from Arduino via GET (query parameter: ?q=...)
 async function getAIResponse() {
-    const params = new URLSearchParams(window.location.search);
-    const query = params.get('q');
-    if (!query) return;
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get('q'); // ?q=message
+  if (!query) return;
 
-    document.getElementById('status').innerText = 'Query received: ' + query;
-
-    try {
-        // Example: Hugging Face demo endpoint (no API key)
-        const resp = await fetch('https://api-inference.huggingface.co/models/tiiuae/falcon-7b-instruct', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ inputs: query })
-        });
-        const data = await resp.json();
-        let reply = '';
-        if (Array.isArray(data) && data[0].generated_text) reply = data[0].generated_text;
-        else if (data.error) reply = 'API error: ' + data.error;
-        else reply = JSON.stringify(data);
-        document.getElementById('status').innerText = reply;
-    } catch(e) {
-        document.getElementById('status').innerText = 'Fetch error: ' + e;
-    }
+  try {
+    const response = await fetch('https://api-inference.huggingface.co/models/tiiuae/falcon-7b-instruct', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ inputs: query })
+    });
+    const data = await response.json();
+    let reply = '';
+    if (Array.isArray(data) && data[0].generated_text) reply = data[0].generated_text;
+    else if (data.error) reply = 'API error: ' + data.error;
+    else reply = JSON.stringify(data);
+    document.getElementById('status').innerText = reply;
+  } catch (e) {
+    document.getElementById('status').innerText = 'Fetch error: ' + e;
+  }
 }
 
-// Call automatically when page loads with ?q=TEXT
 getAIResponse();
 </script>
 </body>
