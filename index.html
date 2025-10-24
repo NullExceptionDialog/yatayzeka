@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Arduino AI Relay</title>
+</head>
+<body>
+<h3>Arduino AI Relay</h3>
+<div id="status"></div>
+
+<script>
+// Simple function to accept query from Arduino via GET (query parameter: ?q=...)
+async function getAIResponse() {
+    const params = new URLSearchParams(window.location.search);
+    const query = params.get('q');
+    if (!query) return;
+
+    document.getElementById('status').innerText = 'Query received: ' + query;
+
+    try {
+        // Example: Hugging Face demo endpoint (no API key)
+        const resp = await fetch('https://api-inference.huggingface.co/models/tiiuae/falcon-7b-instruct', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ inputs: query })
+        });
+        const data = await resp.json();
+        let reply = '';
+        if (Array.isArray(data) && data[0].generated_text) reply = data[0].generated_text;
+        else if (data.error) reply = 'API error: ' + data.error;
+        else reply = JSON.stringify(data);
+        document.getElementById('status').innerText = reply;
+    } catch(e) {
+        document.getElementById('status').innerText = 'Fetch error: ' + e;
+    }
+}
+
+// Call automatically when page loads with ?q=TEXT
+getAIResponse();
+</script>
+</body>
+</html>
